@@ -1,0 +1,37 @@
+{
+  "name": "guardiantrail-blockchain",
+  "version": "1.0.0",
+  "description": "Blockchain contracts for GuardianTrail Digital Tourist IDs",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network goerli",
+    "verify": "hardhat verify --network goerli",
+    "node": "hardhat node",
+    "console": "hardhat console"
+  },
+  "keywords": [
+    "blockchain",
+    "ethereum",
+    "solidity",
+    "tourist-id",
+    "digital-identity"
+  ],
+  "author": "GuardianTrail Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^3.0.2",
+    "@nomiclabs/hardhat-ethers": "^2.2.3",
+    "@nomiclabs/hardhat-etherscan": "^3.1.7",
+    "hardhat": "^2.17.1",
+    "hardhat-gas-reporter": "^1.0.9",
+    "solidity-coverage": "^0.8.4"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^4.9.3",
+    "ethers": "^5.7.2",
+    "dotenv": "^16.3.1"
+  }
+}

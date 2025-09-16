@@ -1,0 +1,108 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: guardiantrail
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: guardianpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - guardiantrail-network
+
+  # Redis for caching and sessions
+  redis:
+    image: redis:6-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - guardiantrail-network
+
+  # Backend API Service
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: guardiantrail
+      DB_USER: admin
+      DB_PASS: guardianpass
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      BLOCKCHAIN_RPC: http://localhost:8545
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - guardiantrail-network
+
+  # ML Anomaly Detection Service
+  ml-service:
+    build: ./ml-service
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: development
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: guardiantrail
+      DB_USER: admin
+      DB_PASS: guardianpass
+    depends_on:
+      - postgres
+    volumes:
+      - ./ml-service:/app
+    networks:
+      - guardiantrail-network
+
+  # Police Dashboard (React App)
+  police-dashboard:
+    build: ./police-dashboard
+    ports:
+      - "3001:3000"
+    environment:
+      REACT_APP_API_URL: http://localhost:3000
+      REACT_APP_ML_SERVICE_URL: http://localhost:5000
+      REACT_APP_MAPBOX_TOKEN: your-mapbox-token-here
+    depends_on:
+      - backend
+    volumes:
+      - ./police-dashboard:/app
+      - /app/node_modules
+    networks:
+      - guardiantrail-network
+
+  # Blockchain Local Network (Ganache)
+  ganache:
+    image: trufflesuite/ganache-cli:latest
+    ports:
+      - "8545:8545"
+    command: >
+      ganache-cli
+      --host 0.0.0.0
+      --port 8545
+      --networkId 1337
+      --accounts 10
+      --deterministic
+      --mnemonic "your test mnemonic phrase here for development only"
+    networks:
+      - guardiantrail-network
+
+volumes:
+  postgres_data:
+
+networks:
+  guardiantrail-network:
+    driver: bridge
